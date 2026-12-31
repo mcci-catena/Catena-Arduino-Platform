@@ -302,7 +302,10 @@ cDownload::fsmDispatch(
                             newState = this->completeRequest(Status_t::kDownloadSizeTooSmall);
                             break;
                             }
-                        else if (this->m_appInfo.authsize > this->m_appInfo.kMaxAuthSize)
+                        // checkHash() reads all the auth data into m_pagebuffer, so it
+                        // must fit there; it must also hold at least the key and hash.
+                        else if (this->m_appInfo.authsize > sizeof(this->m_pagebuffer) ||
+                                 this->m_appInfo.authsize < sizeof(cBootloaderApi::PublicKey_t) + sizeof(cBootloaderApi::Hash_Sha512_t))
                             {
                             newState = this->completeRequest(Status_t::kDownloadAppInfoBadAuthsize);
                             break;
